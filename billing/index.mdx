@@ -1,59 +1,55 @@
 ---
 title: Billing
-description: When the card is charged, how invoices work, what the free credit covers, and how the prepaid AI balance works.
+description: When your plan is charged, how switching and canceling work, and how the prepaid AI balance works.
 icon: credit-card
 ---
 
-FoPost bills like a utility: connected accounts are metered daily, credited monthly, and charged to the card on file, while AI and X API calls come out of a prepaid balance as you use them. What you pay for is on the [Pricing](/pricing) page; this page is about when and how the money actually moves.
+Your plan is paid up front for the month or the year. AI and X API calls come out of a prepaid balance as you use them. What each plan costs is on the [Pricing](/pricing) page; this page is about when and how the money moves.
 
 ## The billing account
 
-Charges land on one billing account: yours, or the workspace owner's when someone else pays. Everything on this page is per billing account: an agency's workspaces and members share one allowance, one free credit, one balance, one invoice. The billing email and payment method live at **Settings → Billing**, the balance at **Settings → AI Usage**, and past invoices are in the billing portal.
-
-## Daily metering
-
-Each day, every connected account is metered as one account-day into a usage ledger: one line per workspace per day. The graduated rate applies to your total account count, and the cost is split across workspaces in proportion, which is why the invoice can itemize by workspace.
-
-Metering daily is what makes proration automatic: connect an account on the 20th and you pay for the days from the 20th; disconnect one and it stops accruing that day. There is nothing to cancel and no partial-month arithmetic to request.
-
-AI and X API usage are recorded in the same ledger in dollars as you use them, so the usage page shows everything in one place, but they are paid differently: from the prepaid balance below, never on the invoice.
-
-## The free credit
-
-Every billing account gets a **$15 usage credit each month**. It is applied to the invoice, against connected-account and storage fees, before anything is charged. It refreshes each calendar month and does not roll over. It does not fund AI; the balance does.
-
-Two free connected accounts plus the monthly credit is why light usage never produces a charge at all: an invoice that comes to $0 after credit is simply waived.
-
-## The card gate
-
-Your first **2 connected accounts need no card**. Connecting a third asks you to save a payment method first: the request answers with `payment_method_required` until one is on file. Saving the card is a setup step through our payment processing provider; nothing is charged for the card itself, and card details never touch FoPost's own systems. The first card you save starts your balance with **$3** and switches auto-reload on.
+Charges land on one billing account: yours, or the workspace owner's when someone else pays. An agency's workspaces and members share one plan and one balance. The plan, payment method, billing email and invoices live at **Settings → Billing**, and the balance at **Settings → AI Usage**. Only the billing account owner can change them.
 
 ## When the card is charged
 
-Two triggers, both automatic:
+- **The free days end.** Saving a card starts 7 free days. The first payment is taken when they end, for the plan you picked.
+- **Each new period.** The plan is charged at the start of every month or year.
+- **An extra account.** An account past your plan is charged when you connect it, only for the days left in the period. If the card is declined, the account is not connected and the API answers `402` with `account_payment_failed`.
+- **An upgrade.** See below.
 
-- **Monthly close.** On the 1st, the previous month's ledger becomes an itemized invoice (account-days and storage overage per workspace, minus the free credit), and the remainder is charged to the card on file
-- **Mid-month threshold.** As protection against fraud and surprise balances, accrued usage past a threshold is charged when it accrues rather than waiting for month-end. The threshold starts at **$10** and doubles with each successfully paid charge (up to $500), so established accounts see fewer, larger charges; a failed payment resets it to $10
+## Pay as you go
 
-If a charge fails, the invoice is retried at the next monthly close. Fix the card in the billing portal and it clears itself.
+Add funds, and the monthly price comes out of them: $19 for your first 4 accounts plus any extra accounts. If the funds run short, your card pays the rest. AI and X calls use the same funds.
+
+## Switching plans
+
+Use **Adjust Plan** at **Settings → Billing**.
+
+- **Upgrade:** starts right away. You pay the difference for the time left.
+- **Downgrade:** starts at your next payment.
+- **Cancel:** your plan runs to the end of the time you paid for, and your funds stay in your account. You can resume before it ends.
+
+## If a payment fails
+
+Publishing pauses, scheduled posts are held, and new accounts cannot be connected. Pay from the banner or **Settings → Billing**, with the same card or another one, and publishing is back on and held posts go out. Until then the card is tried again once a day for 14 days.
+
+## Refunds
+
+Ask within 30 days of a payment for a refund on what you did not use, through the [contact page](https://fopost.com/contact).
 
 ## The prepaid balance
 
-AI actions and X API calls cost real money the moment they run, so they are paid **up front from a balance** rather than billed after the fact. Every AI action and every metered X call is deducted from the balance as it happens, and the balance never goes below zero: when it is empty, AI pauses and automated X reads (inbox polling, analytics collection, competitor tracking) stop until it is funded. Publishing, scheduling, and the inbox for every other network keep working.
+AI actions and X API calls are paid from a balance you add up front. Each one is deducted as it happens, and the balance never goes below zero: when it is empty, AI pauses, X posts wait, and automated X reads stop until it is funded. Every other network keeps working.
 
-Funding the balance:
+- **AI credit.** Business and Agency add their AI credit to the balance once, with the first full payment.
+- **Add funds** at **Settings → AI Usage**, in whole dollars from $5. The card on file is charged right away, with its own receipt. Funds never expire.
+- **Auto-reload** adds the amount you pick whenever the balance drops below the level you pick. It is off until you turn it on.
 
-- **Add funds** at **Settings → AI Usage**, or from the drawer that opens whenever an action needs a balance. Top-ups are whole dollars from **$5 to $500**, charged to the card on file immediately, each with its own receipt. Funds never expire.
-- **Auto-reload** charges the card automatically whenever a deduction leaves the balance below a floor you set (by default, $10 whenever it drops below $2). It is on from the moment you save a card and can be turned off or retuned at any time. A single action larger than the balance triggers one reload before it runs rather than being refused.
-- **Starter balance.** The first card saved on a billing account adds $3 once.
+## Spend caps
 
-Auto-reload never runs past your monthly **total spend cap**, and a monthly **AI spend cap** stops AI at the amount you chose regardless of balance.
+A monthly **total spend cap** covers AI, X, storage and add-ons, never your plan, which has a fixed price. At the cap, new spend pauses until next month. A separate **AI spend cap** covers AI alone, and auto-reload never runs past the total cap.
 
 When AI is declined (empty balance, or a cap reached), the API answers `402`. It is not a rate limit: add funds, turn on auto-reload, or raise the cap. See [AI in the API](/api/ai).
-
-## Leftover credit packs
-
-Credit packs are no longer sold. If you bought packs before the usage model, their value was converted into the prepaid balance at the price you paid, and it is spent on AI and X calls like any other funds.
 
 ## Next
 
